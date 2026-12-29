@@ -6,6 +6,7 @@ import { useCart } from '../../hooks/useCart.js';
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/products', label: 'Products' },
+  { to: '/ai-shopping', label: 'AI Shopping ✨' },
 ];
 
 const navLinkClass = ({ isActive }) =>

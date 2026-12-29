@@ -23,6 +23,7 @@ import AdminOrderDetailPage from './pages/admin/AdminOrderDetailPage.jsx';
 import AdminReviewsPage from './pages/admin/AdminReviewsPage.jsx';
 import { AdminEditProductPage, AdminNewProductPage } from './pages/admin/AdminProductFormPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import AIShoppingAssistantPage from './pages/AIShoppingAssistantPage.jsx';
 
 const router = createBrowserRouter([
   {
@@ -32,6 +33,7 @@ const router = createBrowserRouter([
       { index: true, Component: HomePage },
       // Search, category and page live in the URL: /products?q=&category=&page=
       { path: 'products', Component: ProductsPage },
+      { path: 'ai-shopping', Component: AIShoppingAssistantPage },
       { path: 'products/:slug', Component: ProductDetailPage },
       { path: 'login', Component: LoginPage },
       { path: 'register', Component: RegisterPage },
