@@ -1,269 +1,582 @@
-# ShopEase: MERN E-commerce Platform
+# ShopEase – AI-Powered MERN E-commerce Platform
 
-A full-stack e-commerce app built with MongoDB, Express, React and Node.js.
+ShopEase is a full-stack e-commerce platform built using MongoDB, Express.js, React and Node.js. It provides secure authentication, product discovery, shopping cart, order management and online payments through Razorpay.
 
-> **Status:** Week 1 complete (backend setup + authentication). Week 2 complete (Products API, React client, product pages, login/register). Week 3 complete: shopping cart, checkout with Razorpay or cash on delivery, and order history.
+The platform also features a **Gemini-powered AI Shopping Assistant** that understands natural-language shopping requests, searches the real product catalogue, compares products and recommends suitable options based on customer preferences and budgets.
 
-## Tech stack
+## Project Highlights
 
-| Layer | Tools |
+- Full-stack MERN e-commerce application.
+- Secure user authentication with JWT access and refresh tokens.
+- Product browsing, search, filtering and pagination.
+- Shopping cart and order management.
+- Online payments through Razorpay and Cash on Delivery.
+- Gemini-powered conversational AI shopping assistant.
+- AI-powered product discovery using real MongoDB catalogue data.
+- Budget-aware and category-aware product recommendations.
+- Conversational follow-ups for finding cheaper alternatives.
+- Add recommended products directly to the shopping cart.
+
+**Project status:** Core e-commerce features, Razorpay checkout and AI Shopping Assistant implemented and tested locally.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
 |---|---|
 | Frontend | React 19, Vite, Tailwind CSS 4, React Router |
-| Backend | Node.js, Express 5, Mongoose |
-| Database | MongoDB Atlas |
-| Auth | JWT access + refresh tokens, bcrypt, httpOnly cookies |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT, bcrypt, HTTP-only cookies |
+| AI Integration | Google Gemini API, `@google/genai` |
+| AI Capabilities | Function calling, conversational recommendations |
+| Payments | Razorpay |
 | Security | Helmet, CORS, rate limiting, refresh-token rotation |
+| Testing | Node.js Test Runner, Supertest |
 
-## Getting started
+---
 
-### 1. Set up MongoDB Atlas (free)
-1. Create an account at mongodb.com/atlas and create a free **M0** cluster.
-2. **Database Access** → add a database user with a password.
-3. **Network Access** → add IP address `0.0.0.0/0` (allow from anywhere) for development.
-4. **Connect → Drivers** → copy the connection string.
+## Gemini AI Shopping Assistant
 
-### 2. Run the server
+ShopEase integrates Google's Gemini AI to deliver a conversational shopping experience.
+
+Instead of manually browsing through product categories and filters, customers can describe what they want using natural language.
+
+### Key Features
+
+**1. Natural-Language Product Search**
+
+Customers can describe their shopping requirements in everyday language.
+
+Example:
+
+`Show me electronics under ₹10,000.`
+
+The AI understands the product category and budget and searches the ShopEase catalogue.
+
+**2. Agentic AI with Function Calling**
+
+Gemini uses a backend function called `search_products` to retrieve products from the actual ShopEase database.
+
+The AI does not independently invent product listings. It requests product information through the backend search tool.
+
+**3. Real-Time Catalogue Retrieval**
+
+The backend uses MongoDB and Mongoose to retrieve matching products, including their actual names, prices, categories and stock availability.
+
+**4. Budget-Aware Recommendations**
+
+The assistant respects the customer's requested price limit.
+
+Example:
+
+`Find books under ₹1,000.`
+
+**5. Category-Aware Recommendations**
+
+The assistant maintains the requested product category during searches and relevant conversational follow-ups.
+
+**6. Conversational Shopping**
+
+Customers can continue the conversation naturally.
+
+Example:
+
+- Customer: Show me electronics under ₹10,000.
+- Customer: Show me something cheaper.
+
+The assistant uses previous product information to find lower-priced options within the same category.
+
+**7. Product Comparison**
+
+The assistant can explain differences between matching products to help customers make informed shopping decisions.
+
+**8. Add to Cart**
+
+Customers can add recommended products directly to their shopping cart from the AI Shopping Assistant interface.
+
+### How the AI Shopping Workflow Works
+
+1. The customer enters a shopping request in the React frontend.
+2. The request and conversation context are sent to the Express backend.
+3. The backend sends the request to Google Gemini.
+4. Gemini identifies the customer's requirements and invokes the `search_products` function.
+5. The backend validates the search arguments and queries MongoDB.
+6. Matching in-stock products are returned to Gemini.
+7. Gemini generates a conversational response using the retrieved product information.
+8. The frontend displays the recommendations as product cards.
+9. Customers can view product details and add products to their cart.
+
+### AI Architecture
+
+```text
+          Customer
+              |
+              v
+      React Frontend
+              |
+              v
+    AI Shopping Assistant
+              |
+              v
+       Express Backend
+              |
+              v
+         Gemini API
+              |
+              v
+      Function Calling
+       search_products
+              |
+              v
+      Backend Validation
+              |
+              v
+       MongoDB Catalogue
+              |
+              v
+      Matching Products
+              |
+              v
+        Gemini Response
+              |
+              v
+     Product Recommendations
+              |
+              v
+          Add to Cart
+```
+
+### Example Customer Prompts
+
+- Show me electronics under ₹10,000.
+- Find books under ₹1,000.
+- Show me something cheaper.
+- Find fashion products under ₹2,000.
+- Compare these products.
+- Recommend products within my budget.
+
+### AI Security and Reliability
+
+- Gemini API key is stored securely on the backend.
+- AI recommendation endpoints require authentication.
+- AI requests are rate-limited.
+- Customer messages and conversation history are validated.
+- Product searches retrieve actual MongoDB catalogue data.
+- The assistant does not independently authorize or initiate payments.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Install the following:
+
+- Node.js
+- npm
+- MongoDB Atlas account
+- Git
+- Google Gemini API key
+- Razorpay test-mode credentials (optional, for online payments)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/rashmitha-j/shopease.git
+
+cd shopease
+```
+
+To access the Razorpay AI Buildathon version:
+
+```bash
+git checkout razorpay-ai-buildathon
+```
+
+### 2. Set up MongoDB Atlas
+
+1. Create an account at https://www.mongodb.com/atlas.
+2. Create a free M0 cluster.
+3. Open Database Access and create a database user.
+4. Open Network Access and configure the IP addresses allowed to connect.
+5. Select Connect → Drivers.
+6. Copy your MongoDB connection string.
+
+### 3. Configure the Backend
+
 ```bash
 cd server
 npm install
-cp .env.example .env      # then paste your MONGO_URI and set the JWT secrets
-npm run seed:admin        # creates the admin account from ADMIN_* in .env
-npm run seed:products     # replaces all products with 20 sample products
-npm run dev               # starts on http://localhost:5000
-npm test                  # runs the API tests (see Testing below)
 ```
 
-Generate strong JWT secrets with:
+Create your environment file:
+
 ```bash
-node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+cp .env.example .env
 ```
 
-### 3. Run the client
-In a second terminal:
+For Windows PowerShell, use:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the required environment variables in `server/.env`.
+
+Example:
+
+```env
+PORT=5000
+NODE_ENV=development
+
+MONGO_URI=your_mongodb_connection_string
+
+JWT_ACCESS_SECRET=your_access_secret
+JWT_REFRESH_SECRET=your_refresh_secret
+
+GEMINI_API_KEY=your_gemini_api_key
+
+RAZORPAY_KEY_ID=your_razorpay_test_key
+RAZORPAY_KEY_SECRET=your_razorpay_test_secret
+```
+
+Use the complete environment variable list from `server/.env.example` for your setup.
+
+**Important:** Never commit your real `.env` file, Gemini API key, JWT secrets or Razorpay secret to GitHub.
+
+### 4. Seed the Database
+
+Create the admin account:
+
+```bash
+npm run seed:admin
+```
+
+Add sample products:
+
+```bash
+npm run seed:products
+```
+
+**Note:** The product seed script replaces the existing product catalogue. Use it only when you intend to reset the sample products.
+
+### 5. Start the Backend
+
+```bash
+npm run dev
+```
+
+The backend starts at:
+
+`http://localhost:5000`
+
+### 6. Start the Frontend
+
+Open another terminal:
+
 ```bash
 cd client
 npm install
-npm run dev               # starts on http://localhost:5173
+npm run dev
 ```
-In development Vite forwards every `/api` request to the server on port 5000, so no client `.env`
-is needed. For a deployed build, copy `client/.env.example` to `client/.env` and set `VITE_API_URL`
-to the server's URL.
 
-Other client commands: `npm run build` (production build in `client/dist`), `npm run lint` (oxlint).
+The frontend starts at:
 
-## API reference
+`http://localhost:5173`
+
+The Vite development server forwards `/api` requests to the backend on port 5000.
+
+---
+
+## Razorpay Payment Integration
+
+ShopEase supports online payments through Razorpay and Cash on Delivery.
+
+### Razorpay Features
+
+- Razorpay Checkout integration.
+- Server-created payment orders.
+- Secure payment signature verification.
+- Payment status updates.
+- Razorpay webhook support.
+- Order cancellation and stock release for unpaid orders.
+- Duplicate payment-event handling.
+
+### Payment Workflow
+
+1. Customer adds products to the cart.
+2. Customer proceeds to checkout.
+3. Backend creates an order using actual database product prices.
+4. Backend creates a Razorpay payment order.
+5. Razorpay Checkout opens in the browser.
+6. Customer completes payment.
+7. Backend verifies the payment signature.
+8. Order status is updated after successful verification.
+
+Cash on Delivery is also supported.
+
+### Razorpay Environment Variables
+
+```env
+RAZORPAY_KEY_ID=your_razorpay_test_key
+RAZORPAY_KEY_SECRET=your_razorpay_test_secret
+RAZORPAY_WEBHOOK_SECRET=your_webhook_secret
+```
+
+Use test-mode credentials from your Razorpay dashboard.
+
+---
+
+## API Reference
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
 | GET | `/api/health` | Public | Health check |
-| POST | `/api/auth/register` | Public | Create an account → returns `accessToken` + sets refresh cookie |
-| POST | `/api/auth/login` | Public | Log in → returns `accessToken` + sets refresh cookie |
-| POST | `/api/auth/refresh` | Refresh cookie | Get a new access token (rotates the refresh token) |
-| POST | `/api/auth/logout` | Refresh cookie | Log out and revoke the refresh token |
-| GET | `/api/auth/me` | Logged in | Current user's profile |
-| GET | `/api/users?page=1&limit=10` | Admin | Paginated list of users |
-| GET | `/api/products` | Public | Search, filter, sort and paginate products (see below) |
-| GET | `/api/products/categories` | Public | Every category with its product count |
-| GET | `/api/products/:slug` | Public | One product, e.g. `/api/products/true-wireless-earbuds` |
-| POST | `/api/products` | Admin | Create a product |
-| PATCH | `/api/products/:id` | Admin | Update some fields of a product |
-| DELETE | `/api/products/:id` | Admin | Delete a product |
-| POST | `/api/orders` | Logged in | Place an order (reserves stock; see below) |
-| GET | `/api/orders/mine?page=1&limit=10` | Logged in | My orders, newest first |
-| GET | `/api/orders/:id` | Owner or admin | One order |
-| POST | `/api/orders/:id/verify-payment` | Owner | Confirm a Razorpay payment |
-| POST | `/api/orders/:id/cancel` | Owner | Cancel an unpaid order and release its stock |
-| POST | `/api/payments/razorpay/webhook` | Razorpay (signed) | Payment events from Razorpay (see below) |
+| POST | `/api/auth/register` | Public | Register user |
+| POST | `/api/auth/login` | Public | User login |
+| POST | `/api/auth/refresh` | Refresh cookie | Refresh access token |
+| POST | `/api/auth/logout` | Refresh cookie | Logout |
+| GET | `/api/auth/me` | Logged in | Current user profile |
+| GET | `/api/users` | Admin | List users |
+| GET | `/api/products` | Public | Search and filter products |
+| GET | `/api/products/categories` | Public | Product categories |
+| GET | `/api/products/:slug` | Public | Product details |
+| POST | `/api/products` | Admin | Create product |
+| PATCH | `/api/products/:id` | Admin | Update product |
+| DELETE | `/api/products/:id` | Admin | Delete product |
+| POST | `/api/orders` | Logged in | Create order |
+| GET | `/api/orders/mine` | Logged in | Customer order history |
+| GET | `/api/orders/:id` | Owner or admin | Order details |
+| POST | `/api/orders/:id/verify-payment` | Owner | Verify Razorpay payment |
+| POST | `/api/orders/:id/cancel` | Owner | Cancel unpaid order |
+| POST | `/api/payments/razorpay/webhook` | Razorpay | Payment webhook |
+| POST | `/api/ai/recommend` | Logged in | AI shopping recommendations |
 
-Protected routes need the header `Authorization: Bearer <accessToken>`.
+### AI Recommendation API
 
-### Product search and filters
-All query parameters for `GET /api/products` are optional and can be combined:
+Endpoint:
 
-| Parameter | Example | Meaning |
-|---|---|---|
-| `q` | `q=earbuds` | Search in name and brand (case-insensitive, partial words match) |
-| `category` | `category=Electronics` | One of Electronics, Fashion, Home, Books, Sports, Beauty |
-| `brand` | `brand=sonic` | Exact brand (case-insensitive) |
-| `minPrice`, `maxPrice` | `minPrice=500&maxPrice=2000` | Price range in INR |
-| `minRating` | `minRating=4` | Rating of at least 0 to 5 |
-| `inStock` | `inStock=true` | Only products with stock left |
-| `sort` | `sort=price_asc` | `newest` (default), `price_asc`, `price_desc`, `rating` |
-| `page`, `limit` | `page=2&limit=12` | Pagination (default 12 per page, max 100) |
+```http
+POST /api/ai/recommend
+```
 
-Response: `{ success, products, page, pages, total }`.
+Example request:
 
-Create/update body fields: `name`, `description`, `brand`, `category`, `price`, `mrp` (optional, must be ≥ price),
-`images` (`[{ "url": "..." }]`, at least one), `stock`, `isFeatured`. The `slug` is generated from the name, and
-`rating`/`numReviews` can't be set through the API.
-
-### Orders and payments
-`POST /api/orders` body:
 ```json
 {
-  "items": [{ "productId": "<id>", "quantity": 2 }],
-  "shippingAddress": { "fullName": "Rashmi J", "phone": "9876543210", "line1": "12 MG Road",
-                       "city": "Bengaluru", "state": "Karnataka", "postalCode": "560001" },
-  "paymentMethod": "razorpay"
+  "message": "Show me electronics under 10000",
+  "history": [],
+  "previousProducts": []
 }
 ```
-- **Prices come from the database**, never from the request. Shipping is free from ₹999, otherwise ₹49.
-  Quantities are 1–10 per product.
-- **Stock is reserved in a MongoDB transaction** when the order is placed: either every item is
-  reserved or none is, and two customers can't both buy the last item.
-- **Cash on delivery (`cod`)** orders are confirmed immediately.
-- **Razorpay (`razorpay`)** orders start as `awaiting_payment`; the response includes
-  `razorpay: { keyId, orderId, amount, currency }` for opening Razorpay Checkout. After paying, the
-  client sends `razorpay_order_id`, `razorpay_payment_id` and `razorpay_signature` to
-  `verify-payment`, which checks the HMAC-SHA256 signature with the key secret.
-- Unpaid Razorpay orders are **cancelled after 30 minutes** by a background job and their stock is
-  released. A payment that arrives after that is recorded (`paymentStatus: paid`, `status: cancelled`)
-  so it can be refunded.
-- **Checkout in the browser:** the checkout page loads Razorpay's `checkout.js` only when needed and
-  opens the payment window with the server's Razorpay order. If the window is closed without paying,
-  the order is cancelled at once so its stock is released (the window also times out after 15 minutes,
-  inside the server's 30-minute limit). After a successful payment the order is never cancelled by the
-  browser; if confirming it fails, the order page explains what happens next.
-- Transactions need a replica set: MongoDB Atlas (including the free tier) works; a standalone local
-  `mongod` does not, and placing orders would fail there.
-- Razorpay keys are optional: set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` (test mode keys from the
-  Razorpay dashboard) to enable online payments. Without them only cash on delivery works.
 
-### Razorpay webhook
-If a customer pays but closes the tab before the browser reports the payment, the webhook still
-confirms the order (otherwise the 30-minute expiry job would cancel a paid order).
+The backend processes the request using Gemini and retrieves matching products from MongoDB.
 
-- `POST /api/payments/razorpay/webhook` handles `payment.captured` and `order.paid` (both mean the money
-  was captured). `payment.failed` is only logged; other events are acknowledged and ignored.
-- The signature in `X-Razorpay-Signature` is checked against the **raw request body** with
-  `RAZORPAY_WEBHOOK_SECRET` (timing-safe comparison), so this route is mounted before the JSON parser.
-  Nothing in the payload is trusted before that check. The payment's amount and currency (INR) must
-  also match the order.
-- The browser's `verify-payment` call and the webhook use the same code
-  (`server/services/payments.js`). Whichever arrives first confirms the order; the other, and any
-  duplicate event, is a no-op. Paying never touches stock (it was reserved when the order was placed).
-- Responses: `400` bad signature or payload, `503` secret not set, `200` handled or ignored (including
-  unknown orders, so Razorpay stops retrying), `500` temporary failure (Razorpay retries).
+The response includes:
 
-**Setup:** in the Razorpay dashboard (test mode) go to *Account & Settings → Webhooks*, add
-`https://<your-server>/api/payments/razorpay/webhook`, select `payment.captured`, `order.paid` and
-`payment.failed`, and choose a secret. Put that secret in `RAZORPAY_WEBHOOK_SECRET` (it is different from
-the key secret). Razorpay must be able to reach the URL, so use the deployed server, or a tunnel such as
-ngrok when testing locally.
+- AI-generated shopping explanation.
+- Matching product information.
+- Product names and prices.
+- Available product details.
 
-### Try it in Postman / Thunder Client
-1. `POST http://localhost:5000/api/auth/register` with JSON body
-   `{ "name": "Rashmi", "email": "rashmi@test.com", "password": "secret123" }`
-2. Copy `accessToken` from the response.
-3. `GET http://localhost:5000/api/auth/me` with header `Authorization: Bearer <token>`.
+---
 
-## How authentication works
+## Product Search and Filtering
 
-1. **Login** returns a short-lived **access token** (15 min) in the response body and a
-   long-lived **refresh token** (7 days) in an `httpOnly` cookie that JavaScript can't read.
-2. The React app keeps the access token in memory and sends it with each request.
-3. When it expires, the app calls `/api/auth/refresh`; the cookie is sent automatically and a
-   new pair of tokens is issued.
-4. **Rotation + reuse detection:** only a hash of the latest refresh token is stored. If an old
-   refresh token is ever reused (a sign it was stolen), the whole session is revoked.
-5. On page load the app calls `/api/auth/refresh` to restore the session, since the access token
-   is lost on reload. Because of rotation, the client never sends two refreshes at once: parallel
-   callers share a single request (`refreshSession` in `client/src/api/client.js`), otherwise the
-   second one would look like reuse and end the session.
+The regular products API supports:
 
-## Deployment (Render + Vercel)
+| Parameter | Example | Description |
+|---|---|---|
+| `q` | `q=earbuds` | Search by product name or brand |
+| `category` | `category=Electronics` | Filter by category |
+| `brand` | `brand=sonic` | Filter by brand |
+| `minPrice` | `minPrice=500` | Minimum price |
+| `maxPrice` | `maxPrice=2000` | Maximum price |
+| `minRating` | `minRating=4` | Minimum rating |
+| `inStock` | `inStock=true` | Available products only |
+| `sort` | `sort=price_asc` | Sort products |
+| `page` | `page=2` | Pagination |
+| `limit` | `limit=12` | Products per page |
 
-- **Backend (Render):** root directory `server`, build `npm ci --omit=dev`, start `npm start`, health
-  check `/api/health`. Set the variables from `server/.env.example` in Render (never commit them), with
-  `NODE_ENV=production`, `CLIENT_URL=<your Vercel URL>` and `TRUST_PROXY=2`.
-- **Frontend (Vercel):** root directory `client`, framework Vite (build `npm run build`, output `dist`).
-  Leave `VITE_API_URL` empty. Before deploying, replace the placeholder in `client/vercel.json` with your
-  Render URL.
-- `client/vercel.json` forwards `/api/*` to Render, so the browser only talks to the Vercel domain and the
-  refresh cookie is first-party (not blocked as a third-party cookie). Every other path falls back to
-  `index.html`, so links such as `/products/...`, `/orders/...` and `/admin/...` work when opened directly.
-- `TRUST_PROXY` is the number of proxies in front of Express: 1 = Render (default), 2 = Vercel + Render.
-  With the wrong value, all visitors would share one rate-limit bucket (the proxy's IP).
-- In the Razorpay Dashboard, point the webhook to `https://<render-url>/api/payments/razorpay/webhook`.
-- **Cold starts:** the backend runs on Render's free tier, which sleeps when idle, so **the first request
-  after a quiet period can take a few minutes** while the server wakes up. The client is built for this
-  (`client/src/api/client.js`): as soon as the app loads it pings the Render health URL directly
-  (`VITE_RENDER_HEALTH_URL`, see `client/.env.example`), because requests through the Vercel proxy
-  don't reliably wake it. Each request waits up to 90 seconds; a request that can't reach the server
-  (network error, timeout, or a 502/503/504 from the Vercel proxy) is retried every 10 seconds for up to
-  3 minutes. POST/PUT/PATCH/DELETE requests are not retried after a timeout (or a 504), because the server
-  may already have processed them, so an order is never placed twice. The login session is only cleared
-  when the server answers 401, never because it couldn't be reached.
-  While it waits, the page stays usable: the navbar shows Log in / Sign up until a login is confirmed,
-  categories and products show shimmering placeholder cards, and a small "Loading…" toast appears
-  in the bottom corner only if a request takes longer than 8 seconds.
+Supported categories:
+
+- Electronics
+- Fashion
+- Home
+- Books
+- Sports
+- Beauty
+
+---
+
+## Authentication and Security
+
+ShopEase implements:
+
+- Password hashing with bcrypt.
+- JWT access and refresh tokens.
+- HTTP-only refresh-token cookies.
+- Refresh-token rotation and reuse detection.
+- Role-based access control.
+- Protected API endpoints.
+- Login and registration rate limiting.
+- Helmet security headers.
+- CORS configuration.
+- Input validation.
+- Centralized error handling.
+
+The AI recommendation API also includes authentication, request validation and rate limiting.
+
+---
+
+## Deployment
+
+The existing application supports deployment using:
+
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** MongoDB Atlas
+
+### Backend Deployment
+
+Configure the Render service:
+
+- Root directory: `server`
+- Build command: `npm ci --omit=dev`
+- Start command: `npm start`
+- Health check: `/api/health`
+
+Configure the required production environment variables in Render, including `GEMINI_API_KEY`.
+
+### Frontend Deployment
+
+Configure Vercel:
+
+- Root directory: `client`
+- Framework: Vite
+- Build command: `npm run build`
+- Output directory: `dist`
+
+Configure the API forwarding URL and production frontend URL according to the deployment configuration.
+
+**Deployment note:** The AI Shopping Assistant has been tested locally. Configure and verify the Gemini API key and AI endpoint in the production backend before presenting the deployed AI feature.
+
+---
 
 ## Testing
 
-`cd server && npm test` runs the API tests with Node's built-in test runner and `supertest`. They use
-`mongodb-memory-server` (a temporary in-memory MongoDB replica set, downloaded on first run), so no
-Atlas connection or `.env` is needed, and Razorpay is replaced by a fake client. They cover placing
-orders, stock reservation and rollback, two buyers racing for the last item, payment signature
-checks, cancelling, the 30-minute expiry, and who can see which orders.
+Run backend tests:
 
-## How the cart works
-
-The backend has no cart API yet, so the cart is kept in the browser's `localStorage` (one cart per
-browser, shared between logged-in and logged-out visits, and synced across open tabs). Each item
-stores a copy of the product's price and stock, so when the cart page opens it re-fetches every
-product and tells the user if a price changed, stock ran low, or a product was removed. Quantities
-are limited to the available stock and at most 10 per item. Out-of-stock items stay in the cart
-but are left out of the total.
-
-## Security features
-- Passwords hashed with bcrypt (12 salt rounds) and never returned by the API
-- Users can't make themselves admin at signup; admins are created by a seed script
-- Login and register are rate-limited (20 attempts per 15 minutes)
-- Generic "invalid email or password" message so emails can't be enumerated
-- Central error handler with clean JSON errors for validation, duplicates and bad tokens
-
-## Project structure
-```
-server/
-├── config/db.js              MongoDB connection
-├── controllers/              Route logic (auth, users, products, orders)
-├── middleware/               protect, authorize, error handling
-├── data/products.js          Sample catalogue for seeding
-├── jobs/                     Cancels unpaid online orders after 30 minutes
-├── models/                   User (with addresses), Product, Order
-├── routes/                   Express routers
-├── scripts/                  seedAdmin.js, seedProducts.js
-├── tests/                    API tests (node:test + supertest + in-memory MongoDB)
-├── utils/                    Token helpers, AppError, slug/regex, pricing, Razorpay
-├── app.js                    Express app (middleware + routes)
-└── server.js                 Entry point: env check, DB connect, listen
-
-client/
-├── public/favicon.svg
-├── src/
-│   ├── api/                  fetch wrapper (token in memory, refresh + retry on 401), auth calls
-│   ├── components/auth/      AuthCard, RequireAuth (redirects visitors to /login)
-│   ├── components/checkout/  AddressForm
-│   ├── components/orders/    OrderStatusBadge
-│   ├── components/cart/      AddToCart, CartLine, QuantityStepper
-│   ├── components/layout/    Layout, responsive Navbar, Footer
-│   ├── components/products/  ProductCard, ProductGrid, CategoryFilter, Pagination, StarRating
-│   ├── components/ui/        Error and empty states, text/password fields
-│   ├── context/              AuthProvider (current user, login, logout), CartProvider (cart state)
-│   ├── hooks/                useApi (fetch data, cancel stale requests), useAuth, useCart
-│   ├── pages/                Home, Products, ProductDetail, Cart, Checkout, Orders, OrderDetail,
-│   │                         Login, Register, NotFound
-│   ├── utils/                Cart logic, order display helpers, Razorpay script loader, validation, …
-│   ├── App.jsx               Routes (React Router)
-│   ├── main.jsx              Entry point
-│   └── index.css             Tailwind import + brand theme
-├── index.html
-└── vite.config.js            React + Tailwind plugins, /api proxy to the server
+```bash
+cd server
+npm test
 ```
 
-## Roadmap
-- [x] Week 1: Server setup, authentication, role-based access
-- [ ] Week 2: Products API (CRUD, search, filters, pagination), Cloudinary uploads, React product pages
-- [ ] Week 3: Cart, checkout, Razorpay payments, orders
-- [ ] Week 4: Admin dashboard, reviews, email notifications
-- [ ] Week 5: Tests, UI polish, deployment
+Build the frontend:
+
+```bash
+cd client
+npm run build
+```
+
+The frontend production build and the backend entry-point syntax check have been verified locally.
+
+The AI Shopping Assistant has been tested with category, budget, cheaper-product follow-up and product recommendation scenarios.
+
+---
+
+## Project Structure
+
+```text
+shopease/
+│
+├── client/
+│   ├── public/
+│   └── src/
+│       ├── api/
+│       ├── components/
+│       │   ├── auth/
+│       │   ├── cart/
+│       │   ├── checkout/
+│       │   ├── layout/
+│       │   ├── orders/
+│       │   ├── products/
+│       │   └── ui/
+│       ├── context/
+│       ├── hooks/
+│       ├── pages/
+│       │   ├── AIShoppingAssistantPage.jsx
+│       │   ├── HomePage.jsx
+│       │   ├── ProductsPage.jsx
+│       │   ├── ProductDetailPage.jsx
+│       │   ├── CartPage.jsx
+│       │   ├── CheckoutPage.jsx
+│       │   └── OrdersPage.jsx
+│       ├── utils/
+│       ├── App.jsx
+│       └── main.jsx
+│
+├── server/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   │   └── aiRoutes.js
+│   ├── services/
+│   │   └── geminiService.js
+│   ├── scripts/
+│   ├── tests/
+│   ├── utils/
+│   ├── app.js
+│   └── server.js
+│
+└── README.md
+```
+
+---
+
+## Future Enhancements
+
+- Personalized product recommendations.
+- Improved AI recommendation ranking.
+- More advanced conversational shopping workflows.
+- Automated AI recommendation testing.
+- Production deployment and monitoring.
+- Enhanced customer shopping preferences.
+
+---
+
+## Buildathon Project
+
+**Project:** ShopEase – AI-Powered E-commerce Platform
+
+**AI Technology:** Google Gemini
+
+**Payment Integration:** Razorpay
+
+**Backend:** Node.js and Express.js
+
+**Frontend:** React
+
+**Database:** MongoDB Atlas
+
+**GitHub Repository:** https://github.com/rashmitha-j/shopease
+
+**Buildathon Branch:** `razorpay-ai-buildathon`
+
+---
+
+## Author
+
+**Rashmitha J**
+
+GitHub: https://github.com/rashmitha-j
+
+LinkedIn: https://linkedin.com/in/rashmitha-j-987765332/
+
+---
+
+*ShopEase brings intelligent product discovery and seamless payments together to create a smarter online shopping experience.*
